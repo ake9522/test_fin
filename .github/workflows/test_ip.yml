@@ -1,0 +1,22 @@
+name: Test IP Block Connection
+
+on:
+  workflow_dispatch: # ไว้กดรันเองจากหน้า Actions
+
+jobs:
+  test-ip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Requests
+        run: pip install requests
+
+      - name: Run Test Script
+        run: python test_connection.py
