@@ -1,24 +1,49 @@
-name: Test IP Block Connection
+name: Test Finnomena Connection
 
 on:
-  workflow_dispatch: # ไว้กดรันเองจากหน้า Actions
+  workflow_dispatch:
+
+  # หลังจากทดสอบผ่านแล้วค่อยเปิดส่วนนี้
+  # schedule:
+  #   - cron: "30 23 * * *"
+  # เวลา 23:30 UTC = 06:30 น. ของประเทศไทยวันถัดไป
 
 jobs:
-  test-ip:
+  test-connection:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
     steps:
-      - name: Checkout Code
+      - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
+          cache: "pip"
 
-      - name: Install Dependencies
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install selenium webdriver-manager requests pandas lxml
+          pip install requests selenium
 
-      - name: Run Test Script
+      - name: Show runner information
+        run: |
+          echo "Runner OS: $RUNNER_OS"
+          echo "Runner architecture: $RUNNER_ARCH"
+          curl --silent --show-error --max-time 20 \
+            https://api.ipify.org || true
+          echo
+
+      - name: Run connection test
         run: python test_connection.py
+
+      - name: Upload diagnostic result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: finnomena-test-result
+          path: finnomena_fund_list.json
+          if-no-files-found: ignore
+          retention-days: 7
