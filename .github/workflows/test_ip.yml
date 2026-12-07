@@ -1,18 +1,60 @@
 name: Test Finnomena Connection
 
-on:
-  workflow_dispatch:
+# on:
+#   workflow_dispatch:
 
-  # หลังจากทดสอบผ่านแล้วค่อยเปิดส่วนนี้
-  # schedule:
-  #   - cron: "30 23 * * *"
-  # เวลา 23:30 UTC = 06:30 น. ของประเทศไทยวันถัดไป
+#   # หลังจากทดสอบผ่านแล้วค่อยเปิดส่วนนี้
+#   # schedule:
+#   #   - cron: "30 23 * * *"
+#   # เวลา 23:30 UTC = 06:30 น. ของประเทศไทยวันถัดไป
+
+# jobs:
+#   test-connection:
+#     runs-on: ubuntu-latest
+#     timeout-minutes: 10
+
+#     steps:
+#       - name: Checkout repository
+#         uses: actions/checkout@v4
+
+#       - name: Set up Python
+#         uses: actions/setup-python@v5
+#         with:
+#           python-version: "3.12"
+
+#       - name: Install dependencies
+#         run: |
+#           python -m pip install --upgrade pip
+#           python -m pip install requests selenium
+
+#       - name: Show runner information
+#         run: |
+#           echo "Runner OS: $RUNNER_OS"
+#           echo "Runner architecture: $RUNNER_ARCH"
+#           echo "Runner public IP:"
+#           curl --silent --show-error --max-time 20 \
+#             https://api.ipify.org || true
+#           echo
+
+#       - name: Run connection test
+#         run: python test_connection.py
+
+#       - name: Upload diagnostic result
+#         if: always()
+#         uses: actions/upload-artifact@v4
+#         with:
+#           name: finnomena-test-result
+#           path: finnomena_fund_list.json
+#           if-no-files-found: ignore
+#           retention-days: 7
+
+
+on:
+  workflow_dispatch: # กดรันเทสต์เองได้จากแท็บ Actions บน GitHub
 
 jobs:
-  test-connection:
+  test-fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -20,30 +62,12 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.11"
 
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install requests selenium
+        run: pip install requests pandas
 
-      - name: Show runner information
-        run: |
-          echo "Runner OS: $RUNNER_OS"
-          echo "Runner architecture: $RUNNER_ARCH"
-          echo "Runner public IP:"
-          curl --silent --show-error --max-time 20 \
-            https://api.ipify.org || true
-          echo
-
-      - name: Run connection test
-        run: python test_connection.py
-
-      - name: Upload diagnostic result
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: finnomena-test-result
-          path: finnomena_fund_list.json
-          if-no-files-found: ignore
-          retention-days: 7
+      - name: Run SEC API Dry-Run Test
+        env:
+          SEC_API_KEY: ${{ secrets.SEC_API_KEY }}
+        run: python test_sec_api_v6.py
