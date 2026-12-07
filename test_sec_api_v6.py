@@ -14,7 +14,7 @@ import pandas as pd
 # 1. CONFIG (ตั้งค่าสำหรับ Test บน GitHub)
 # ==============================================================================
 # แนะนำให้เก็บ API Key ไว้ใน GitHub Secrets ชื่อ SEC_API_KEY
-API_KEY = os.getenv("SEC_API_KEY", "9c1c0a5ac4084102af8e1f96d1ab3ade")
+API_KEY = os.getenv("SEC_API_KEY") or "f21dc0bf4d2b4948a230f64ab955d7d1"
 
 HDR = {
     "Cache-Control": "no-cache",
